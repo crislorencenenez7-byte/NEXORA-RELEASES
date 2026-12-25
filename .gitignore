@@ -7,3 +7,7 @@ android/app/src/main/assets/www/
 *.keystore
 *.jks
 .env
+# Copied from NEXORA Studio by the build
+studio/
+web/src/studio/
+android/app/src/main/java/com/nexora/studio/

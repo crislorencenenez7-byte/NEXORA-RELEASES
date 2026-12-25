@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import Account from './Account'
 import GameDetails from './GameDetails'
+import Play from './Play'
 import { GAME_FIELDS, friendly, supabase, thumbnailUrl, type Category, type Game } from './supabase'
 
-type View = { name: 'home' } | { name: 'account' } | { name: 'game'; game: Game }
+type View = { name: 'home' } | { name: 'account' } | { name: 'game'; game: Game } | { name: 'play'; game: Game }
 
 function Catalog({ onOpen }: { onOpen: (game: Game) => void }) {
   const [games, setGames] = useState<Game[] | null>(null)
@@ -40,6 +41,7 @@ function Catalog({ onOpen }: { onOpen: (game: Game) => void }) {
       <h1>NEXORA Releases</h1>
       <h2>No Games Available yet</h2>
       <p>Be the first developer to publish a game on NEXORA.</p>
+      <p className="muted">Open NEXORA Studio and tap Publish.</p>
       <button className="link" onClick={load}>Refresh</button>
     </div>
   )
@@ -84,6 +86,8 @@ export default function App() {
   const go = (next: View) => { window.history.pushState(next, ''); setView(next) }
   const open = (game: Game) => go({ name: 'game', game })
 
+  if (view.name === 'play') return <Play game={view.game} onExit={() => window.history.back()} />
+
   return (
     <>
       <header>
@@ -93,7 +97,7 @@ export default function App() {
       <main>
         {view.name === 'home' && <Catalog onOpen={open} />}
         {view.name === 'account' && <Account session={session} onOpen={open} />}
-        {view.name === 'game' && <GameDetails key={view.game.id} game={view.game} session={session} onSignIn={() => go({ name: 'account' })} />}
+        {view.name === 'game' && <GameDetails key={view.game.id} game={view.game} session={session} onSignIn={() => go({ name: 'account' })} onPlay={() => go({ name: 'play', game: view.game })} />}
       </main>
     </>
   )

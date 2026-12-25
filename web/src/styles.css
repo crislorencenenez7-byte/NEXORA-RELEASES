@@ -27,3 +27,4 @@ label { display: flex; flex-direction: column; gap: 4px; }
 .placeholder { display: grid; place-items: center; background: #08102a; color: var(--gold); font-size: 34px; font-weight: 800; }
 .row { text-align: left; }
 .description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.play { min-height: 52px; font-size: 18px; }

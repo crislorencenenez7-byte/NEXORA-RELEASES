@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { friendly, supabase, thumbnailUrl, type Game } from './supabase'
 
-export default function GameDetails({ game, session, onSignIn }: { game: Game; session: Session | null; onSignIn: () => void }) {
+export default function GameDetails({ game, session, onSignIn, onPlay }: {
+  game: Game; session: Session | null; onSignIn: () => void; onPlay: () => void
+}) {
   const [liked, setLiked] = useState(false)
   const [count, setCount] = useState(game.like_count)
   const [version, setVersion] = useState<{ number: number; engine_version: string } | null>(null)
@@ -37,11 +39,17 @@ export default function GameDetails({ game, session, onSignIn }: { game: Game; s
       <h2>{game.title}</h2>
       <p className="muted">by {game.developer?.display_name ?? 'Unknown developer'}</p>
       <p className="description">{game.description || 'No description yet.'}</p>
-      <button className="primary" aria-pressed={liked} disabled={busy} onClick={toggle}>{liked ? '♥ Liked' : '♡ Like'} · {count}</button>
+      {window.NexoraAndroid?.play
+        ? <button className="primary play" onClick={onPlay}>▶ Play</button>
+        : <p className="muted">Playing needs the Android app.</p>}
+      <button aria-pressed={liked} disabled={busy} onClick={toggle}>{liked ? '♥ Liked' : '♡ Like'} · {count}</button>
       {message && <p role="alert">{message}</p>}
       <p className="muted">{version ? `Version ${version.number} · engine ${version.engine_version} · Android` : ''}
         {' '}Updated {new Date(game.updated_at).toLocaleDateString()}</p>
-      <p className="muted">Playing games arrives in a later update.</p>
+      {userId && <button className="link" onClick={async () => {
+        const { error } = await supabase.from('reports').insert({ game_id: game.id, reason: 'Reported from the app' })
+        setMessage(!error || error.code === '23505' ? 'Thanks. This game was reported.' : friendly(error))
+      }}>Report this game</button>}
     </article>
   )
 }

@@ -8,6 +8,6 @@ Discover, like and (later) play games published from NEXORA Studio.
   controlled by the database rules. Never add a secret or service_role key to this repository.
 
 ## Status
-Working: sign-up, sign-in, profile, catalog, search, categories, game details, likes.
-Not built yet: publishing from Studio, playing, avatars, developer dashboard.
-- Database schema: Supabase project `nexora-releases`, migration `releases_core_schema`.
+Working: username sign-up and sign-in, catalog, search, game pages, likes, report, playing games published from Studio.
+Not built yet: avatars, thumbnails, password reset (there is no email).
+The engine is taken from NEXORA-STUDIO at the commit pinned in the workflow.

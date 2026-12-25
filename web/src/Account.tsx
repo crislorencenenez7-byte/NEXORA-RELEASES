@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { GAME_FIELDS, friendly, supabase, type Game, type Profile } from './supabase'
+import { GAME_FIELDS, friendly, signIn, supabase, type Game, type Profile } from './supabase'
 
 function SignIn() {
   const [creating, setCreating] = useState(false)
-  const [email, setEmail] = useState('')
+  const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -13,54 +13,24 @@ function SignIn() {
     event.preventDefault()
     setBusy(true)
     setMessage('')
-    const credentials = { email: email.trim(), password }
-    const { data, error } = creating
-      // Opens this app again after the email link (must be in Supabase's Redirect URLs).
-      ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: 'nexorareleases://confirmed' } })
-      : await supabase.auth.signInWithPassword(credentials)
+    const problem = await signIn(username, password, creating)
+    if (problem) setMessage(problem)
     setBusy(false)
-    if (error) setMessage(friendly(error))
-    else if (!data.session) {
-      setMessage('Check your email and tap the confirmation link, then sign in here.')
-      setCreating(false)
-    }
   }
 
   return (
     <form className="card" onSubmit={submit}>
       <h2>{creating ? 'Create your account' : 'Sign in'}</h2>
-      <label>Email<input type="email" required autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
+      <label>Username<input required autoCapitalize="none" autoComplete="username" pattern="[A-Za-z0-9_]{3,20}" maxLength={20}
+        value={username} onChange={e => setUsername(e.target.value)} /></label>
       <label>Password<input type="password" required minLength={8} autoComplete={creating ? 'new-password' : 'current-password'}
         value={password} onChange={e => setPassword(e.target.value)} /></label>
+      {creating && <small className="muted">Keep your password safe. There is no email, so it cannot be reset.</small>}
       {message && <p role="alert">{message}</p>}
       <button className="primary" disabled={busy}>{busy ? 'Please wait…' : creating ? 'Sign up' : 'Sign in'}</button>
       <button type="button" className="link" onClick={() => { setCreating(!creating); setMessage('') }}>
         {creating ? 'I already have an account' : 'Create an account'}
       </button>
-    </form>
-  )
-}
-
-function CreateProfile({ userId, onDone }: { userId: string; onDone: () => void }) {
-  const [username, setUsername] = useState('')
-  const [displayName, setDisplayName] = useState('')
-  const [message, setMessage] = useState('')
-
-  const submit = async (event: FormEvent) => {
-    event.preventDefault()
-    const { error } = await supabase.from('profiles').insert({ id: userId, username, display_name: displayName.trim() })
-    if (error) setMessage(friendly(error)); else onDone()
-  }
-
-  return (
-    <form className="card" onSubmit={submit}>
-      <h2>Choose your name</h2>
-      <label>Username<input required pattern="[a-z0-9_]{3,20}" maxLength={20} value={username}
-        onChange={e => setUsername(e.target.value.toLowerCase())} /><small>3–20 letters, numbers or _</small></label>
-      <label>Display name<input required maxLength={40} value={displayName} onChange={e => setDisplayName(e.target.value)} /></label>
-      {message && <p role="alert">{message}</p>}
-      <button className="primary">Save</button>
-      <button type="button" className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
     </form>
   )
 }
@@ -93,7 +63,10 @@ export default function Account({ session, onOpen }: { session: Session | null; 
   if (!session) return <SignIn />
   if (error) return <div className="card"><p role="alert">{error}</p><button className="primary" onClick={() => setReload(n => n + 1)}>Retry</button></div>
   if (profile === undefined) return <p className="muted">Loading…</p>
-  if (profile === null) return <CreateProfile userId={session.user.id} onDone={() => setReload(n => n + 1)} />
+  if (profile === null) return (
+    <div className="card"><p>This old account has no username.</p>
+      <button className="primary" onClick={() => supabase.auth.signOut()}>Sign out and create a new one</button></div>
+  )
 
   return (
     <div className="card">

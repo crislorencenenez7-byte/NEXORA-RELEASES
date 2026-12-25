@@ -13,6 +13,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Get the engine from NEXORA Studio
+        uses: actions/checkout@v4
+        with:
+          repository: crislorencenenez7-byte/NEXORA-STUDIO
+          ref: 6ac8386d1e2c76c187b51904875d7548083e65e6
+          path: studio
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -25,6 +31,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Copy the engine bridge and player
+        run: |
+          mkdir -p web/src/studio android/app/src/main/java/com/nexora/studio
+          cp studio/ui/src/engine.ts studio/ui/src/PlayMode.tsx studio/ui/src/PlayMode.css web/src/studio/
+          cp studio/android/app/src/main/java/com/nexora/studio/NexoraEngine.kt android/app/src/main/java/com/nexora/studio/
+      - name: Install native tools
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.2.12479018" "cmake;3.22.1" > /dev/null
       - name: Build web app
         working-directory: web
         run: |

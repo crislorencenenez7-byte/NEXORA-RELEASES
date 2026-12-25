@@ -18,12 +18,23 @@ export const GAME_FIELDS = 'id,title,description,category_id,thumbnail_path,like
 
 export const thumbnailUrl = (path: string) => supabase.storage.from('thumbnails').getPublicUrl(path).data.publicUrl
 
+// Accounts are username + password. The address is a placeholder that receives no mail.
+export async function signIn(username: string, password: string, create: boolean): Promise<string> {
+  const name = username.trim().toLowerCase()
+  if (create) {
+    const made = await supabase.functions.invoke('register', { body: { username: name, password } })
+    if (made.error) {
+      const detail = await (made.error as { context?: Response }).context?.json?.().catch(() => null)
+      return detail?.error ?? friendly(made.error)
+    }
+  }
+  const { error } = await supabase.auth.signInWithPassword({ email: `${name}@players.nexora.invalid`, password })
+  if (!error) return ''
+  return error.code === 'invalid_credentials' ? 'Wrong username or password.' : friendly(error)
+}
+
 export function friendly(error: { message?: string; code?: string }) {
   const message = error.message ?? ''
-  if (error.code === '23505') return 'That username is already taken.'
-  if (error.code === 'email_address_not_authorized') return 'This email cannot receive the confirmation message yet. The test email service only sends to the project team.'
-  if (error.code === 'over_email_send_rate_limit') return 'Too many emails were sent. Try again in an hour.'
-  if (error.code === 'email_not_confirmed') return 'Confirm your email first, then sign in.'
   if (/fetch|network/i.test(message)) return 'Cannot reach the server. Check your internet connection.'
   return message || 'Something went wrong.'
 }

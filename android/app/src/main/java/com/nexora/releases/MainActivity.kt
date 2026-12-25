@@ -2,11 +2,14 @@ package com.nexora.releases
 
 import android.app.Activity
 import android.graphics.Color
+import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import com.nexora.studio.NexoraEngine
 import java.io.ByteArrayInputStream
 
 class MainActivity : Activity() {
@@ -44,8 +47,20 @@ class MainActivity : Activity() {
                 }
             }
         }
+        webView.addJavascriptInterface(EngineBridge(), "NexoraAndroid")
         setContentView(webView)
         webView.loadUrl("https://$HOST/index.html")
+    }
+
+    // Only the bundled pages can load in this WebView, so only they can call these.
+    private inner class EngineBridge {
+        @JavascriptInterface fun syncScene(records: String): String = NexoraEngine.sync(records)
+        @JavascriptInterface fun play(command: String): String = NexoraEngine.play(command)
+        @JavascriptInterface fun loadWorld(data: String): Boolean = NexoraEngine.load(data)
+        @JavascriptInterface fun setPlaying(playing: Boolean) = runOnUiThread {
+            requestedOrientation = if (playing) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
     }
 
     @Deprecated("Deprecated in Java")
