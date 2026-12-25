@@ -1,0 +1,29 @@
+:root { --navy: #0b1530; --panel: #14224a; --gold: #d4af37; --text: #eef1f8; --muted: #9ba8c7; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--navy); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+header { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid #d4af3750; }
+main { max-width: 900px; margin: 0 auto; padding: 14px; }
+button, input { font: inherit; color: inherit; min-height: 42px; border-radius: 8px; }
+button { border: 1px solid #d4af3760; background: transparent; padding: 0 14px; }
+input { width: 100%; border: 1px solid #ffffff30; background: #08102a; padding: 0 12px; }
+.brand { border: 0; padding: 0; font-weight: 800; letter-spacing: .08em; color: var(--gold); }
+.brand span { color: var(--text); font-weight: 400; letter-spacing: 0; }
+.primary { background: var(--gold); border-color: var(--gold); color: #14100a; font-weight: 700; }
+.primary:disabled { opacity: .5; }
+.link { border: 0; color: var(--gold); }
+.muted { color: var(--muted); }
+.empty { min-height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; }
+.empty h1 { margin: 8px 0 0; color: var(--gold); }
+.empty h2, .empty p { margin: 0; }
+.card { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; padding: 16px; border-radius: 14px; background: var(--panel); }
+.card h2, .card h3, .card p { margin: 0; }
+label { display: flex; flex-direction: column; gap: 4px; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0; }
+.chips button { flex: none; border-radius: 20px; }
+.chips button[aria-pressed='true'] { background: var(--gold); color: #14100a; }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.tile { display: flex; flex-direction: column; gap: 4px; padding: 8px; text-align: left; background: var(--panel); }
+.tile img, .placeholder, .hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; }
+.placeholder { display: grid; place-items: center; background: #08102a; color: var(--gold); font-size: 34px; font-weight: 800; }
+.row { text-align: left; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
