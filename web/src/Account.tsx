@@ -15,12 +15,13 @@ function SignIn() {
     setMessage('')
     const credentials = { email: email.trim(), password }
     const { data, error } = creating
-      ? await supabase.auth.signUp(credentials)
+      // Opens this app again after the email link (must be in Supabase's Redirect URLs).
+      ? await supabase.auth.signUp({ ...credentials, options: { emailRedirectTo: 'nexorareleases://confirmed' } })
       : await supabase.auth.signInWithPassword(credentials)
     setBusy(false)
     if (error) setMessage(friendly(error))
     else if (!data.session) {
-      setMessage('Check your email and tap the confirmation link, then sign in here. The page it opens may not load; that is fine.')
+      setMessage('Check your email and tap the confirmation link, then sign in here.')
       setCreating(false)
     }
   }
